@@ -462,6 +462,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     private var gameTextureView: TextureView? = null
     private var mouseCapture: MouseCaptureController? = null
 
+    fun getGameTextureView(): TextureView? = gameTextureView?.takeIf { it.isAvailable }
+
     // 当前可用的 SurfaceTexture 及其代次，用于取消尚未执行的旧启动尝试
     private var availableSurfaceTexture: SurfaceTexture? = null
     private var surfaceGeneration = 0L

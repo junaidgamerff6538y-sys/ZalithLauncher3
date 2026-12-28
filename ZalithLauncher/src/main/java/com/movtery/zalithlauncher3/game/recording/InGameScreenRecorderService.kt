@@ -29,21 +29,20 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
-import android.hardware.display.DisplayManager
-import android.hardware.display.VirtualDisplay
+import android.graphics.Bitmap
+import android.graphics.Paint
+import android.graphics.Rect
 import android.media.MediaRecorder
-import android.media.projection.MediaProjection
-import android.media.projection.MediaProjectionManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.os.Handler
+import android.os.HandlerThread
 import android.os.IBinder
-import android.os.Looper
 import android.os.ParcelFileDescriptor
-import android.util.DisplayMetrics
-import android.util.Log
-import android.view.WindowManager
+import android.view.PixelCopy
+import android.view.Surface
+import android.view.TextureView
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.movtery.zalithlauncher3.R
@@ -53,6 +52,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.io.File
 import java.io.IOException
+import java.lang.ref.WeakReference
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -63,22 +63,32 @@ enum class ScreenRecordingState {
     RECORDING
 }
 
+private data class CaptureResources(
+    val source: Surface,
+    val bitmap: Bitmap,
+    val handler: Handler,
+    val thread: HandlerThread
+)
+
 class InGameScreenRecorderService : Service() {
-    private var projection: MediaProjection? = null
-    private var virtualDisplay: VirtualDisplay? = null
     private var recorder: MediaRecorder? = null
+    private var encoderSurface: Surface? = null
+    private var sourceSurface: Surface? = null
+    private var captureBitmap: Bitmap? = null
+    private var captureThread: HandlerThread? = null
+    private var captureHandler: Handler? = null
+    private var captureFailureCount = 0
+    @Volatile
+    private var capturePending = false
+    private var captureGeneration = 0L
     private var outputUri: Uri? = null
     private var outputDescriptor: ParcelFileDescriptor? = null
     private var outputFile: File? = null
+    @Volatile
     private var recordingStarted = false
     private var startRequested = false
+    @Volatile
     private var stopping = false
-
-    private val projectionCallback = object : MediaProjection.Callback() {
-        override fun onStop() {
-            finishRecording()
-        }
-    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -95,10 +105,9 @@ class InGameScreenRecorderService : Service() {
                 startRequested = true
                 stateMutable.value = ScreenRecordingState.STARTING
                 try {
-                    startForegroundForProjection()
-                    startRecording(intent)
+                    startForegroundForMicrophone()
+                    startRecording()
                 } catch (e: Exception) {
-                    Log.e(TAG, "Failed to start screen recording", e)
                     finishRecording(e)
                 }
             }
@@ -113,65 +122,151 @@ class InGameScreenRecorderService : Service() {
         super.onDestroy()
     }
 
-    private fun startForegroundForProjection() {
+    private fun startForegroundForMicrophone() {
         val notification = buildNotification()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val serviceType = ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION or (
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
-                } else {
-                    0
-                }
-            )
             startForeground(
                 NOTIFICATION_ID,
                 notification,
-                serviceType
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
             )
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
     }
 
-    private fun startRecording(intent: Intent) {
+    private fun startRecording() {
         checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED ||
             throw SecurityException("Microphone permission is required")
 
-        val resultCode = intent.getIntExtra(EXTRA_RESULT_CODE, 0)
-        val resultData = intent.parcelableIntent(EXTRA_RESULT_DATA)
-            ?: throw IllegalArgumentException("Screen capture permission data is missing")
-        val projectionManager = checkNotNull(getSystemService(MediaProjectionManager::class.java)) {
-            "MediaProjection is unavailable"
+        val sourceView = captureSource.get()
+            ?: throw IllegalStateException("The game render view is unavailable")
+        check(sourceView.isAvailable) { "The game render surface is unavailable" }
+        val surfaceTexture = checkNotNull(sourceView.surfaceTexture) {
+            "The game render surface is unavailable"
         }
-        val activeProjection = projectionManager.getMediaProjection(resultCode, resultData)
-            ?: throw SecurityException("Screen capture permission was not granted")
-        projection = activeProjection
-        activeProjection.registerCallback(projectionCallback, Handler(Looper.getMainLooper()))
+        val width = (sourceView.width and -2).coerceAtLeast(2)
+        val height = (sourceView.height and -2).coerceAtLeast(2)
+        sourceSurface = Surface(surfaceTexture)
 
         val mediaRecorder = createRecorder()
         recorder = mediaRecorder
-        val metrics = DisplayMetrics()
-        @Suppress("DEPRECATION")
-        (getSystemService(WINDOW_SERVICE) as WindowManager).defaultDisplay.getRealMetrics(metrics)
-        val width = (metrics.widthPixels and -2).coerceAtLeast(2)
-        val height = (metrics.heightPixels and -2).coerceAtLeast(2)
         configureOutput(mediaRecorder, width, height)
         mediaRecorder.prepare()
-
-        virtualDisplay = activeProjection.createVirtualDisplay(
-            "ZalithLauncher3-screen-recording",
-            width,
-            height,
-            metrics.densityDpi,
-            DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR,
-            mediaRecorder.surface,
-            null,
-            Handler(Looper.getMainLooper())
-        ) ?: throw IOException("Unable to create the screen capture display")
+        encoderSurface = mediaRecorder.surface
+        captureBitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        captureThread = HandlerThread("ZalithGameRecorder").apply { start() }
+        captureHandler = Handler(checkNotNull(captureThread).looper)
 
         mediaRecorder.start()
         recordingStarted = true
         stateMutable.value = ScreenRecordingState.RECORDING
+        capturePending = false
+        captureFailureCount = 0
+        requestGameFrame(captureGeneration)
+    }
+
+    private fun requestGameFrame(generation: Long) {
+        val capture = synchronized(captureLock) {
+            if (generation != captureGeneration || stopping || !recordingStarted) return
+            CaptureResources(
+                checkNotNull(sourceSurface),
+                checkNotNull(captureBitmap),
+                checkNotNull(captureHandler),
+                checkNotNull(captureThread)
+            )
+        }
+        val source = capture.source
+        val bitmap = capture.bitmap
+        val handler = capture.handler
+        val thread = capture.thread
+        if (!source.isValid) {
+            synchronized(captureLock) {
+                if (generation == captureGeneration && !stopping) {
+                    finishRecording(IllegalStateException("The game render surface is no longer available"))
+                }
+            }
+            return
+        }
+        synchronized(captureLock) {
+            if (generation != captureGeneration || stopping || !recordingStarted) return
+            capturePending = true
+        }
+        try {
+            // Copy the renderer's SurfaceTexture, not the Activity window, so sibling HUD views stay out.
+            PixelCopy.request(source, bitmap, { result ->
+                synchronized(captureLock) {
+                    if (generation != captureGeneration) {
+                        if (!bitmap.isRecycled) bitmap.recycle()
+                        if (captureBitmap === bitmap) captureBitmap = null
+                        source.release()
+                        if (sourceSurface === source) sourceSurface = null
+                        thread.quitSafely()
+                        return@request
+                    }
+                    capturePending = false
+                    if (stopping || !recordingStarted) {
+                        if (!bitmap.isRecycled) bitmap.recycle()
+                        if (captureBitmap === bitmap) captureBitmap = null
+                        source.release()
+                        if (sourceSurface === source) sourceSurface = null
+                        return@request
+                    }
+                    if (result == PixelCopy.SUCCESS) {
+                        try {
+                            val surface = checkNotNull(encoderSurface)
+                            val canvas = surface.lockCanvas(null)
+                            try {
+                                canvas.drawBitmap(
+                                    bitmap,
+                                    null,
+                                    Rect(0, 0, canvas.width, canvas.height),
+                                    capturePaint
+                                )
+                            } finally {
+                                surface.unlockCanvasAndPost(canvas)
+                            }
+                            captureFailureCount = 0
+                        } catch (e: Exception) {
+                            finishRecording(e)
+                            return@request
+                        }
+                    } else {
+                        captureFailureCount++
+                        if (captureFailureCount >= MAX_CAPTURE_FAILURES) {
+                            finishRecording(
+                                IOException("Unable to copy the game render frame (PixelCopy error $result)")
+                            )
+                            return@request
+                        }
+                    }
+                }
+                handler.postDelayed({ requestGameFrame(generation) }, FRAME_INTERVAL_MS)
+            }, handler)
+        } catch (e: Exception) {
+            val shouldStop = synchronized(captureLock) {
+                if (generation != captureGeneration) {
+                    if (!bitmap.isRecycled) bitmap.recycle()
+                    if (captureBitmap === bitmap) captureBitmap = null
+                    source.release()
+                    if (sourceSurface === source) sourceSurface = null
+                    thread.quitSafely()
+                    false
+                } else {
+                    capturePending = false
+                    if (!stopping && recordingStarted) {
+                        true
+                    } else {
+                        if (!bitmap.isRecycled) bitmap.recycle()
+                        if (captureBitmap === bitmap) captureBitmap = null
+                        source.release()
+                        if (sourceSurface === source) sourceSurface = null
+                        false
+                    }
+                }
+            }
+            if (shouldStop) finishRecording(e)
+        }
     }
 
     @Suppress("DEPRECATION")
@@ -228,68 +323,72 @@ class InGameScreenRecorderService : Service() {
     }
 
     private fun finishRecording(startFailure: Exception? = null) {
-        if (stopping) return
-        stopping = true
+        synchronized(captureLock) {
+            if (stopping) return
+            stopping = true
+            captureGeneration++
 
-        var failure = startFailure
-        if (recordingStarted) {
-            try {
-                recorder?.stop()
-            } catch (e: RuntimeException) {
-                failure = e
-            }
-        }
-        recordingStarted = false
-        virtualDisplay?.release()
-        virtualDisplay = null
-        try {
-            projection?.unregisterCallback(projectionCallback)
-        } catch (e: IllegalStateException) {
-            Log.w(TAG, "Projection callback was already unregistered", e)
-        }
-        try {
-            projection?.stop()
-        } catch (e: IllegalStateException) {
-            Log.w(TAG, "Projection had already stopped", e)
-        }
-        projection = null
-        recorder?.release()
-        recorder = null
-        try {
-            outputDescriptor?.close()
-        } catch (e: IOException) {
-            failure = failure ?: e
-        }
-        outputDescriptor = null
-
-        if (failure == null && outputUri != null) {
-            try {
-                val published = ContentValues().apply {
-                    put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+            var failure = startFailure
+            if (recordingStarted) {
+                try {
+                    recorder?.stop()
+                } catch (e: RuntimeException) {
+                    failure = e
                 }
-                if (contentResolver.update(outputUri!!, published, null, null) == 0) {
-                    throw IOException("Unable to publish the recording")
-                }
-                emitMessage(getString(R.string.screen_recorder_saved))
-            } catch (e: Exception) {
-                failure = e
             }
-        } else if (failure == null && outputFile?.isFile == true) {
-            emitMessage(getString(R.string.screen_recorder_saved_app_storage))
-        }
+            recordingStarted = false
+            captureHandler?.removeCallbacksAndMessages(null)
+            captureHandler = null
+            if (!capturePending) captureThread?.quitSafely()
+            captureThread = null
+            if (!capturePending) {
+                captureBitmap?.recycle()
+                captureBitmap = null
+            }
+            captureSource.clear()
+            if (!capturePending) {
+                sourceSurface?.release()
+                sourceSurface = null
+            }
+            encoderSurface = null
+            recorder?.release()
+            recorder = null
+            try {
+                outputDescriptor?.close()
+            } catch (e: IOException) {
+                failure = failure ?: e
+            }
+            outputDescriptor = null
 
-        if (failure != null) {
-            outputUri?.let { contentResolver.delete(it, null, null) }
-            outputFile?.delete()
-            emitMessage(getString(R.string.screen_recorder_failed, failure.localizedMessage ?: failure.javaClass.simpleName))
+            if (failure == null && outputUri != null) {
+                try {
+                    val published = ContentValues().apply {
+                        put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+                    }
+                    if (contentResolver.update(outputUri!!, published, null, null) == 0) {
+                        throw IOException("Unable to publish the recording")
+                    }
+                    emitMessage(getString(R.string.screen_recorder_saved))
+                } catch (e: Exception) {
+                    failure = e
+                }
+            } else if (failure == null && outputFile?.isFile == true) {
+                emitMessage(getString(R.string.screen_recorder_saved_app_storage))
+            }
+
+            if (failure != null) {
+                outputUri?.let { contentResolver.delete(it, null, null) }
+                outputFile?.delete()
+                emitMessage(getString(R.string.screen_recorder_failed, failure.localizedMessage ?: failure.javaClass.simpleName))
+            }
+            outputUri = null
+            outputFile = null
+            startRequested = false
+            stateMutable.value = ScreenRecordingState.IDLE
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            stopSelf()
+            stopping = false
         }
-        outputUri = null
-        outputFile = null
-        startRequested = false
-        stateMutable.value = ScreenRecordingState.IDLE
-        stopForeground(STOP_FOREGROUND_REMOVE)
-        stopSelf()
-        stopping = false
     }
 
     private fun createNotificationChannel() {
@@ -323,27 +422,21 @@ class InGameScreenRecorderService : Service() {
             .build()
     }
 
-    private fun Intent.parcelableIntent(key: String): Intent? {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            getParcelableExtra(key, Intent::class.java)
-        } else {
-            @Suppress("DEPRECATION")
-            getParcelableExtra(key)
-        }
-    }
-
     private fun emitMessage(message: String) {
         messagesMutable.tryEmit(message)
     }
 
     companion object {
-        private const val TAG = "InGameRecorder"
         private const val CHANNEL_ID = "screen.recording"
         private const val NOTIFICATION_ID = 4103
         private const val ACTION_START = "com.movtery.zalithlauncher3.recording.START"
         private const val ACTION_STOP = "com.movtery.zalithlauncher3.recording.STOP"
-        private const val EXTRA_RESULT_CODE = "resultCode"
-        private const val EXTRA_RESULT_DATA = "resultData"
+        private const val FRAME_INTERVAL_MS = 33L
+        private const val MAX_CAPTURE_FAILURES = 5
+
+        private val captureLock = Any()
+        private val capturePaint = Paint(Paint.FILTER_BITMAP_FLAG)
+        private var captureSource = WeakReference<TextureView>(null)
 
         private val stateMutable = MutableStateFlow(ScreenRecordingState.IDLE)
         val state = stateMutable.asStateFlow()
@@ -351,13 +444,19 @@ class InGameScreenRecorderService : Service() {
         private val messagesMutable = MutableSharedFlow<String>(extraBufferCapacity = 1)
         val messages = messagesMutable.asSharedFlow()
 
-        fun start(context: Context, resultCode: Int, resultData: Intent) {
+        fun start(context: Context, sourceView: TextureView) {
+            check(sourceView.isAvailable) { "The game render surface is unavailable" }
+            captureSource = WeakReference(sourceView)
             stateMutable.value = ScreenRecordingState.STARTING
             val intent = Intent(context, InGameScreenRecorderService::class.java)
                 .setAction(ACTION_START)
-                .putExtra(EXTRA_RESULT_CODE, resultCode)
-                .putExtra(EXTRA_RESULT_DATA, resultData)
-            ContextCompat.startForegroundService(context, intent)
+            try {
+                ContextCompat.startForegroundService(context, intent)
+            } catch (e: Exception) {
+                captureSource.clear()
+                stateMutable.value = ScreenRecordingState.IDLE
+                throw e
+            }
         }
 
         fun stop(context: Context) {

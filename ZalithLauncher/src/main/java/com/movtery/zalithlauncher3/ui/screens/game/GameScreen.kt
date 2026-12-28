@@ -19,10 +19,9 @@
 package com.movtery.zalithlauncher3.ui.screens.game
 
 import android.Manifest
-import android.app.Activity
-import android.content.Intent
+import android.content.Context
+import android.content.ContextWrapper
 import android.content.pm.PackageManager
-import android.media.projection.MediaProjectionManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -138,6 +137,7 @@ import com.movtery.zalithlauncher3.viewmodel.EditorViewModel
 import com.movtery.zalithlauncher3.viewmodel.EventViewModel
 import com.movtery.zalithlauncher3.viewmodel.GamepadViewModel
 import com.movtery.zalithlauncher3.viewmodel.sendToast
+import com.movtery.zalithlauncher3.ui.activities.VMActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -582,6 +582,12 @@ private fun rememberEditorViewModel(
     EditorViewModel()
 }
 
+private tailrec fun Context.findVMActivity(): VMActivity? = when (this) {
+    is VMActivity -> this
+    is ContextWrapper -> baseContext.findVMActivity()
+    else -> null
+}
+
 @Composable
 fun GameScreen(
     version: Version,
@@ -599,13 +605,13 @@ fun GameScreen(
 ) {
     val context = LocalContext.current
     val recordingState by InGameScreenRecorderService.state.collectAsStateWithLifecycle()
-    val screenCaptureLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartActivityForResult()
-    ) { result ->
-        val resultData = result.data
-        if (result.resultCode == Activity.RESULT_OK && resultData != null) {
+    val startGameRecording: () -> Unit = {
+        val sourceView = context.findVMActivity()?.getGameTextureView()
+        if (sourceView == null || !sourceView.isAvailable) {
+            Toast.makeText(context, R.string.screen_recorder_unavailable, Toast.LENGTH_LONG).show()
+        } else {
             try {
-                InGameScreenRecorderService.start(context, result.resultCode, resultData)
+                InGameScreenRecorderService.start(context, sourceView)
             } catch (e: Exception) {
                 InGameScreenRecorderService.resetAfterStartFailure(
                     context.getString(
@@ -614,23 +620,13 @@ fun GameScreen(
                     )
                 )
             }
-        } else {
-            Toast.makeText(context, R.string.screen_recorder_cancelled, Toast.LENGTH_SHORT).show()
-        }
-    }
-    val requestScreenCapture: () -> Unit = {
-        val projectionManager = context.getSystemService(MediaProjectionManager::class.java)
-        if (projectionManager == null) {
-            Toast.makeText(context, R.string.screen_recorder_unavailable, Toast.LENGTH_LONG).show()
-        } else {
-            screenCaptureLauncher.launch(projectionManager.createScreenCaptureIntent())
         }
     }
     val microphonePermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
-            requestScreenCapture()
+            startGameRecording()
         } else {
             Toast.makeText(context, R.string.screen_recorder_permission_denied, Toast.LENGTH_LONG).show()
         }
@@ -641,7 +637,7 @@ fun GameScreen(
         } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
         ) {
-            requestScreenCapture()
+            startGameRecording()
         } else {
             microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
         }
