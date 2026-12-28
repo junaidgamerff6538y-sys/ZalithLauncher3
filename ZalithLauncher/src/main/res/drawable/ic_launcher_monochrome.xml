@@ -1,18 +1,16 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="1556"
-    android:viewportHeight="1747.8">
-  <group android:scaleX="0.44513103"
-      android:scaleY="0.5"
-      android:translateX="431.68808"
-      android:translateY="436.95">
+    android:viewportWidth="108"
+    android:viewportHeight="108">
     <path
-        android:pathData="M778,324c-17.3,0 -34.5,4.5 -50,13.4l-390,225.2c-30.9,17.9 -50,50.9 -50,86.6v450.3c0,35.7 19.1,68.7 50,86.6l390,225.2c15.5,8.9 32.7,13.4 50,13.4s34.5,-4.5 50,-13.4l390,-225.2c30.9,-17.9 50,-50.9 50,-86.6v-450.3c0,-35.7 -19.1,-68.7 -50,-86.6l-390,-225.2c-15.5,-8.9 -32.7,-13.4 -50,-13.4ZM79.3,379.5L698.5,21.3c49.2,-28.5 109.8,-28.5 159,0l619.2,358.2c49.1,28.4 79.3,80.8 79.3,137.4v714.7c0,56.7 -30.3,109.2 -79.4,137.5l-619.2,357.4c-49.1,28.4 -109.6,28.4 -158.7,0L79.4,1369.2C30.3,1340.8 0,1288.4 0,1231.7v-714.7c0,-56.7 30.2,-109.1 79.3,-137.4Z"
-        android:fillColor="#fff"
-        android:fillType="evenOdd"/>
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M54,12 L91,33 L91,75 L54,96 L17,75 L17,33 Z M54,20 L24,37 L24,71 L54,88 L84,71 L84,37 Z" />
     <path
-        android:pathData="M428.4,627.5l309.8,-179.2c24.6,-14.2 54.9,-14.2 79.5,0l309.8,179.2c24.5,14.2 39.7,40.4 39.7,68.8v357.6c0,28.4 -15.1,54.6 -39.7,68.8l-309.8,178.8c-24.6,14.2 -54.8,14.2 -79.4,0l-309.8,-178.8c-24.6,-14.2 -39.7,-40.4 -39.7,-68.8v-357.6c0,-28.4 15.1,-54.6 39.7,-68.8Z"
-        android:fillColor="#fff"/>
-  </group>
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M40,35 L48,35 L48,59 C48,66 43,71 35,71 C30,71 26,69 23,65 L30,59 C31,61 33,62 35,62 C38,62 40,60 40,58 L40,43 L35,43 L35,35 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M82,42 C78,36 72,33 65,33 C54,33 49,41 49,52 C49,64 56,71 67,71 C75,71 81,67 85,62 L85,50 L65,50 L65,58 L75,58 C73,61 70,63 67,63 C61,63 58,59 58,52 C58,45 61,41 67,41 C71,41 74,43 76,47 Z" />
 </vector>
