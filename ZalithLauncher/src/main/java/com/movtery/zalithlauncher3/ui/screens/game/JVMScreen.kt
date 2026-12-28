@@ -35,8 +35,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.constraintlayout.compose.ConstraintLayout
 import com.movtery.zalithlauncher3.R
-import com.movtery.zalithlauncher3.bridge.ZLBridge
-import com.movtery.zalithlauncher3.bridge.ZLNativeInvoker
+import com.movtery.zalithlauncher.bridge.ZLBridge
+import com.movtery.zalithlauncher.bridge.ZLNativeInvoker
 import com.movtery.zalithlauncher3.game.input.AWTCharSender
 import com.movtery.zalithlauncher3.game.input.AWTInputEvent
 import com.movtery.zalithlauncher3.ui.components.TouchableButton

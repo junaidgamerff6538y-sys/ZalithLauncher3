@@ -52,7 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.movtery.zalithlauncher3.bridge.CURSOR_DISABLED
 import com.movtery.zalithlauncher3.bridge.CURSOR_ENABLED
 import com.movtery.zalithlauncher3.game.input.mouse.MouseButtonState
-import com.movtery.zalithlauncher3.game.sdl.SdlBridge
+import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher3.setting.enums.MouseControlMode
 import com.movtery.zalithlauncher3.setting.enums.MouseTouchBlockMode
 import com.movtery.zalithlauncher3.ui.components.FocusableBox

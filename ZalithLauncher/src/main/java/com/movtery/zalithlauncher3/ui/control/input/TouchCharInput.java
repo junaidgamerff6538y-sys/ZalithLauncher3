@@ -10,7 +10,7 @@ import android.view.inputmethod.InputMethodManager;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
-import com.movtery.zalithlauncher3.game.sdl.SdlBridge;
+import com.movtery.zalithlauncher.game.sdl.SdlBridge;
 
 import org.libsdl.app.SDLActivity;
 

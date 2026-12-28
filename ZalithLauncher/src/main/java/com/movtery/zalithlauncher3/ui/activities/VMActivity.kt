@@ -99,8 +99,8 @@ import com.movtery.zalithlauncher3.BuildKeys
 import com.movtery.zalithlauncher3.R
 import com.movtery.zalithlauncher3.bridge.CURSOR_DISABLED
 import com.movtery.zalithlauncher3.bridge.FliteTts
-import com.movtery.zalithlauncher3.bridge.LoggerBridge
-import com.movtery.zalithlauncher3.bridge.ZLBridge
+import com.movtery.zalithlauncher.bridge.LoggerBridge
+import com.movtery.zalithlauncher.bridge.ZLBridge
 import com.movtery.zalithlauncher3.bridge.ZLBridgeStates
 import com.movtery.zalithlauncher3.game.account.Account
 import com.movtery.zalithlauncher3.game.input.AWTCharSender
@@ -120,7 +120,7 @@ import com.movtery.zalithlauncher3.game.multirt.RuntimesManager
 import com.movtery.zalithlauncher3.game.plugin.PluginLoader
 import com.movtery.zalithlauncher3.game.renderer.Renderers
 import com.movtery.zalithlauncher3.game.recording.InGameScreenRecorderService
-import com.movtery.zalithlauncher3.game.sdl.SdlBridge
+import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher3.game.version.installed.Version
 import com.movtery.zalithlauncher3.note_weaver.ui.NoteWeaverPanel
 import com.movtery.zalithlauncher3.setting.ControlSettings

@@ -36,7 +36,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.movtery.inputmap.keycodes.ControlEventKeycode
 import com.movtery.layer_controller.event.ClickEvent
 import com.movtery.zalithlauncher3.game.keycodes.mapToControlEvent
-import com.movtery.zalithlauncher3.game.sdl.SdlBridge
+import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher3.game.sdl.handleGamepadMotionEvent
 import com.movtery.zalithlauncher3.setting.ControlSettings
 import com.movtery.zalithlauncher3.setting.enums.GamepadInputMode

@@ -27,9 +27,9 @@ import androidx.compose.ui.unit.IntSize
 import com.movtery.zalithlauncher3.BuildConfig
 import com.movtery.zalithlauncher3.R
 import com.movtery.zalithlauncher3.ZLApplication
-import com.movtery.zalithlauncher3.bridge.LoggerBridge.appendInfo
-import com.movtery.zalithlauncher3.bridge.LoggerBridge.appendTitle
-import com.movtery.zalithlauncher3.bridge.ZLBridge
+import com.movtery.zalithlauncher.bridge.LoggerBridge.appendInfo
+import com.movtery.zalithlauncher.bridge.LoggerBridge.appendTitle
+import com.movtery.zalithlauncher.bridge.ZLBridge
 import com.movtery.zalithlauncher3.components.jre.Jre
 import com.movtery.zalithlauncher3.components.jre.findJnaLibraryVersion
 import com.movtery.zalithlauncher3.components.jre.findJnaNativeDir

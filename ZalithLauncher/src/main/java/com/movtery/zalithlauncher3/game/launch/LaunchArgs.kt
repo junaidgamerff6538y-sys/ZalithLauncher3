@@ -21,7 +21,7 @@ package com.movtery.zalithlauncher3.game.launch
 import androidx.collection.ArrayMap
 import com.movtery.zalithlauncher3.BuildConfig
 import com.movtery.zalithlauncher3.BuildKeys
-import com.movtery.zalithlauncher3.bridge.LoggerBridge
+import com.movtery.zalithlauncher.bridge.LoggerBridge
 import com.movtery.zalithlauncher3.game.account.Account
 import com.movtery.zalithlauncher3.game.account.getPassportServerId
 import com.movtery.zalithlauncher3.game.account.isAuthServerAccount

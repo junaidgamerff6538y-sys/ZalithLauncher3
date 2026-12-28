@@ -2731,12 +2731,13 @@
     <string name="control_editor_exit_confirm">Exit Directly</string>
     <!-- Section title on the About page describing the launcher itself -->
     <string name="about_launcher_title">About Launcher</string>
+    <string name="about_launcher_display_name">Zalith Launcher 3</string>
     <!-- Line under the launcher name on the About page; %s is the version number -->
     <string name="about_launcher_version">Launcher Version: %s</string>
-    <!-- Name of the launcher author shown as an item title on the About page -->
-    <string name="about_launcher_author_movtery_title">MovTery</string>
-    <!-- Description under the author name on the About page; %s is the launcher name -->
-    <string name="about_launcher_author_movtery_text">Author of %s</string>
+    <!-- Name of the launcher maintainer shown on the About page -->
+    <string name="about_launcher_credit_title">Junaid Gamer FF</string>
+    <!-- Description under the launcher title on the About page -->
+    <string name="about_launcher_credit_text">Created by Junaid Gamer FF</string>
     <!-- Button on the About page opening the project website -->
     <string name="about_launcher_project_link">Project Link</string>
     <!-- Button on the About page opening the sponsorship page; also the title of the sponsorship dialog -->

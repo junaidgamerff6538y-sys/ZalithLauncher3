@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.core.app.NotificationCompat
 import androidx.core.content.IntentCompat
 import com.movtery.zalithlauncher3.R
-import com.movtery.zalithlauncher3.bridge.LoggerBridge
+import com.movtery.zalithlauncher.bridge.LoggerBridge
 import com.movtery.zalithlauncher3.bridge.NativeLibraryLoader
 import com.movtery.zalithlauncher3.game.launch.JvmLaunchInfo
 import com.movtery.zalithlauncher3.game.launch.JvmLauncher

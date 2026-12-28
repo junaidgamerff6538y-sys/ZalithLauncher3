@@ -52,7 +52,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher3.R
-import com.movtery.zalithlauncher3.bridge.LoggerBridge
+import com.movtery.zalithlauncher.bridge.LoggerBridge
 import com.movtery.zalithlauncher3.setting.GameSettings
 import com.movtery.zalithlauncher3.ui.screens.game.elements.log_parser.LogHighlighter
 import kotlinx.coroutines.CancellationException

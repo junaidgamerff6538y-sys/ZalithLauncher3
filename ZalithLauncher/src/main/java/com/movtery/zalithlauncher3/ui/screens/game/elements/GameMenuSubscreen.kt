@@ -56,7 +56,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.movtery.zalithlauncher3.R
-import com.movtery.zalithlauncher3.game.sdl.SdlBridge
+import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher3.setting.ControlSettings
 import com.movtery.zalithlauncher3.setting.GameUiSettings
 import com.movtery.zalithlauncher3.setting.RendererSettings

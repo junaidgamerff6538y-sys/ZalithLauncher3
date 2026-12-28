@@ -18,7 +18,7 @@
 
 package com.movtery.zalithlauncher3.ui.vulkan_checker
 
-import com.movtery.zalithlauncher3.utils.device.VulkanCapabilities
+import com.movtery.zalithlauncher.utils.device.VulkanCapabilities
 import com.movtery.zalithlauncher3.utils.device.VulkanCheckRequest
 
 /**

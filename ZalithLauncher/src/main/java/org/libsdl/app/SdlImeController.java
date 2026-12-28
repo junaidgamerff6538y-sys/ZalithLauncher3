@@ -30,7 +30,7 @@ import android.view.ViewParent;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.FrameLayout;
 
-import com.movtery.zalithlauncher3.game.sdl.SdlBridge;
+import com.movtery.zalithlauncher.game.sdl.SdlBridge;
 import com.movtery.zalithlauncher3.ui.control.input.TouchCharInput;
 
 /**

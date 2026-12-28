@@ -29,7 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.IntSize
 import androidx.core.graphics.createBitmap
 import androidx.core.graphics.withSave
-import com.movtery.zalithlauncher3.bridge.ZLBridge
+import com.movtery.zalithlauncher.bridge.ZLBridge
 import com.movtery.zalithlauncher3.game.input.AWTInputEvent
 import com.movtery.zalithlauncher3.game.launch.JvmLauncher
 import com.movtery.zalithlauncher3.ui.control.input.TextInputMode

@@ -83,7 +83,7 @@ import com.movtery.layer_controller.observable.ObservableControlLayout
 import com.movtery.zalithlauncher3.R
 import com.movtery.zalithlauncher3.bridge.CURSOR_DISABLED
 import com.movtery.zalithlauncher3.bridge.ZLBridgeStates
-import com.movtery.zalithlauncher3.bridge.ZLNativeInvoker
+import com.movtery.zalithlauncher.bridge.ZLNativeInvoker
 import com.movtery.zalithlauncher3.game.input.LWJGLCharSender
 import com.movtery.zalithlauncher3.game.input.mouse.MouseInputProcessor
 import com.movtery.zalithlauncher3.game.keycodes.mapToKeycode
@@ -91,7 +91,7 @@ import com.movtery.zalithlauncher3.game.launch.handler.GameHandler
 import com.movtery.zalithlauncher3.game.recording.InGameScreenRecorderService
 import com.movtery.zalithlauncher3.game.recording.ScreenRecordingState
 import com.movtery.zalithlauncher3.game.renderer.SimpleRendererInfo
-import com.movtery.zalithlauncher3.game.sdl.SdlBridge
+import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher3.game.sdl.SdlTextSender
 import com.movtery.zalithlauncher3.game.support.touch_controller.touchControllerInputModifier
 import com.movtery.zalithlauncher3.game.support.touch_controller.touchControllerTouchModifier

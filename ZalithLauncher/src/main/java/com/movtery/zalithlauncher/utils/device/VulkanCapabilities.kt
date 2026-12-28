@@ -16,10 +16,12 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
  */
 
-package com.movtery.zalithlauncher3.utils.device
+package com.movtery.zalithlauncher.utils.device
 
 import androidx.annotation.Keep
 import com.movtery.zalithlauncher3.game.plugin.driver.Driver
+import com.movtery.zalithlauncher3.utils.device.profileSupport
+import com.movtery.zalithlauncher3.utils.device.supportFor
 import com.movtery.zalithlauncher3.utils.logging.Logger
 import org.apache.commons.io.FileUtils
 import java.io.File

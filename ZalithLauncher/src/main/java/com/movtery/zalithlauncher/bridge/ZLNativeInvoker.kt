@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
  */
 
-package com.movtery.zalithlauncher3.bridge
+package com.movtery.zalithlauncher.bridge
 
 import android.app.Activity
 import android.content.ClipData

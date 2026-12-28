@@ -24,7 +24,7 @@ import android.net.Uri
 import androidx.compose.ui.unit.IntSize
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.movtery.zalithlauncher3.R
-import com.movtery.zalithlauncher3.bridge.LoggerBridge
+import com.movtery.zalithlauncher.bridge.LoggerBridge
 import com.movtery.zalithlauncher3.game.multirt.Runtime
 import com.movtery.zalithlauncher3.game.multirt.RuntimesManager
 import com.movtery.zalithlauncher3.game.path.GamePathManager

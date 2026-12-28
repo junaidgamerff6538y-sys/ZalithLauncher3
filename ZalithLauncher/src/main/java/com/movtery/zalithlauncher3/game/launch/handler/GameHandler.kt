@@ -27,7 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
-import com.movtery.zalithlauncher3.bridge.ZLBridge
+import com.movtery.zalithlauncher.bridge.ZLBridge
 import com.movtery.zalithlauncher3.game.control.ControlManager
 import com.movtery.zalithlauncher3.game.input.EfficientAndroidLWJGLKeycode
 import com.movtery.zalithlauncher3.game.input.LWJGLCharSender
@@ -37,7 +37,7 @@ import com.movtery.zalithlauncher3.game.launch.GameLauncher
 import com.movtery.zalithlauncher3.game.launch.LaunchConfig
 import com.movtery.zalithlauncher3.game.launch.MCOptions
 import com.movtery.zalithlauncher3.game.launch.loadLanguage
-import com.movtery.zalithlauncher3.game.sdl.SdlBridge
+import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher3.game.sdl.handleGamepadKeyEvent
 import com.movtery.zalithlauncher3.game.version.installed.GraphicsApi
 import com.movtery.zalithlauncher3.game.version.installed.utils.isLowerVer

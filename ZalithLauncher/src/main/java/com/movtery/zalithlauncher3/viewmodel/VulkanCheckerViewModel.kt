@@ -27,9 +27,9 @@ import com.movtery.zalithlauncher3.path.PathManager
 import com.movtery.zalithlauncher3.setting.launcherMMKV
 import com.movtery.zalithlauncher3.ui.vulkan_checker.VCOperation
 import com.movtery.zalithlauncher3.utils.GSON
-import com.movtery.zalithlauncher3.utils.device.VulkanCapabilities
+import com.movtery.zalithlauncher.utils.device.VulkanCapabilities
 import com.movtery.zalithlauncher3.utils.device.VulkanCheckRequest
-import com.movtery.zalithlauncher3.utils.device.VulkanChecker
+import com.movtery.zalithlauncher.utils.device.VulkanChecker
 import com.movtery.zalithlauncher3.utils.device.VulkanRequirements
 import com.movtery.zalithlauncher3.utils.device.normalizeMcVersion
 import com.movtery.zalithlauncher3.utils.device.profileSupport

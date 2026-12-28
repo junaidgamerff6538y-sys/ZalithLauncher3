@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher3.utils.device
 
+import com.movtery.zalithlauncher.utils.device.VulkanCapabilities
 import com.movtery.zalithlauncher3.game.version.installed.utils.isBiggerVer
 import com.movtery.zalithlauncher3.game.version.installed.utils.isLowerVer
 import org.jackhuang.hmcl.util.versioning.GameVersionNumber

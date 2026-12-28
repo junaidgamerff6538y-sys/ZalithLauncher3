@@ -21,6 +21,7 @@ package com.movtery.zalithlauncher3.game.sdl
 import android.view.KeyEvent
 import com.movtery.zalithlauncher3.game.input.EfficientAndroidLWJGLKeycode
 import com.movtery.zalithlauncher3.utils.logging.Logger
+import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import kotlinx.coroutines.delay
 import org.libsdl.app.SDLActivity
 import kotlin.time.Duration.Companion.milliseconds

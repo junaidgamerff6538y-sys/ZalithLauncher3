@@ -26,9 +26,9 @@ import android.util.ArrayMap
 import androidx.annotation.CallSuper
 import androidx.compose.ui.unit.IntSize
 import com.movtery.zalithlauncher3.BuildKeys
-import com.movtery.zalithlauncher3.bridge.LoggerBridge
-import com.movtery.zalithlauncher3.bridge.ZLBridge
-import com.movtery.zalithlauncher3.bridge.ZLNativeInvoker
+import com.movtery.zalithlauncher.bridge.LoggerBridge
+import com.movtery.zalithlauncher.bridge.ZLBridge
+import com.movtery.zalithlauncher.bridge.ZLNativeInvoker
 import com.movtery.zalithlauncher3.components.Components
 import com.movtery.zalithlauncher3.components.InstallableItem
 import com.movtery.zalithlauncher3.components.UnpackComponentsTask

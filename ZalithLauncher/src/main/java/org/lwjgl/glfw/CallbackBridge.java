@@ -19,14 +19,14 @@ import androidx.annotation.Nullable;
 import com.movtery.inputmap.keycodes.LwjglGlfwKeycode;
 import com.movtery.zalithlauncher3.BuildKeys;
 import com.movtery.zalithlauncher3.bridge.CursorShape;
-import com.movtery.zalithlauncher3.bridge.LoggerBridge;
+import com.movtery.zalithlauncher.bridge.LoggerBridge;
 import com.movtery.zalithlauncher3.bridge.NativeLibraryLoader;
 import com.movtery.zalithlauncher3.bridge.ZLBridgeStates;
-import com.movtery.zalithlauncher3.bridge.ZLNativeInvoker;
+import com.movtery.zalithlauncher.bridge.ZLNativeInvoker;
 import com.movtery.zalithlauncher3.context.ContextsKt;
 import com.movtery.zalithlauncher3.game.input.EfficientAndroidLWJGLKeycode;
 import com.movtery.zalithlauncher3.game.sdl.DirectGamepadEnableHandler;
-import com.movtery.zalithlauncher3.game.sdl.SdlBridge;
+import com.movtery.zalithlauncher.game.sdl.SdlBridge;
 
 import org.libsdl.app.SDLActivity;
 import org.libsdl.app.SDLSurface;

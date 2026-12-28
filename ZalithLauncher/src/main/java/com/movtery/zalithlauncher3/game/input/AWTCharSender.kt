@@ -20,7 +20,7 @@ package com.movtery.zalithlauncher3.game.input
 
 import android.view.KeyEvent
 import android.view.MotionEvent
-import com.movtery.zalithlauncher3.bridge.ZLBridge
+import com.movtery.zalithlauncher.bridge.ZLBridge
 
 object AWTCharSender : CharacterSenderStrategy {
     override fun sendChar(character: Char) {

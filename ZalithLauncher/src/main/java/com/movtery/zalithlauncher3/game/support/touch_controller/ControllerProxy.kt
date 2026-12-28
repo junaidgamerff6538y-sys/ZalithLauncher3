@@ -22,7 +22,7 @@ import android.content.Context
 import android.os.Vibrator
 import android.system.Os
 import com.movtery.zalithlauncher3.BuildKeys
-import com.movtery.zalithlauncher3.bridge.LoggerBridge
+import com.movtery.zalithlauncher.bridge.LoggerBridge
 import com.movtery.zalithlauncher3.utils.logging.Logger
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
