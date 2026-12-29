@@ -48,4 +48,22 @@ class VersionConfigTest {
         assertEquals(SettingState.FOLLOW_GLOBAL, config.sfpewPluginLayer)
         assertEquals(SettingState.FOLLOW_GLOBAL, config.sfpewRelaxedContext)
     }
+
+    @Test
+    fun testInstanceRendererOverrideSurvivesOpenGlFallback() {
+        val config = VersionConfig(filePath = File("test")).apply {
+            renderer = "selected-renderer"
+        }
+        val version = Version(
+            versionName = "test",
+            gameHome = ".",
+            versionConfig = config,
+            versionInfo = null,
+            isValid = true,
+            versionType = VersionType.VANILLA,
+            forceOpenGLFallback = true
+        )
+
+        assertEquals("selected-renderer", version.getRenderer())
+    }
 }

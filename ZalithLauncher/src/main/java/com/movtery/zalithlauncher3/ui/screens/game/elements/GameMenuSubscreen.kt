@@ -113,8 +113,6 @@ fun GameMenuSubscreen(
     closeScreen: () -> Unit,
     onForceClose: () -> Unit,
     onSwitchLog: () -> Unit,
-    screenRecording: Boolean,
-    onToggleScreenRecording: () -> Unit,
     onOpenNoteWeaver: () -> Unit,
     enableTerracotta: Boolean,
     onOpenTerracottaMenu: () -> Unit,
@@ -201,8 +199,6 @@ fun GameMenuSubscreen(
                 modifier = Modifier.weight(1f),
                 onForceClose = onForceClose,
                 onSwitchLog = onSwitchLog,
-                screenRecording = screenRecording,
-                onToggleScreenRecording = onToggleScreenRecording,
                 onOpenNoteWeaver = onOpenNoteWeaver,
                 enableTerracotta = enableTerracotta,
                 onOpenTerracottaMenu = onOpenTerracottaMenu,
@@ -217,8 +213,6 @@ fun GameMenuSubscreen(
 private fun GameActionContent(
     onForceClose: () -> Unit,
     onSwitchLog: () -> Unit,
-    screenRecording: Boolean,
-    onToggleScreenRecording: () -> Unit,
     onOpenNoteWeaver: () -> Unit,
     enableTerracotta: Boolean,
     onOpenTerracottaMenu: () -> Unit,
@@ -256,18 +250,6 @@ private fun GameActionContent(
                 contentColor = contentColor,
             )
         }
-        item {
-            MenuTextButton(
-                modifier = Modifier.fillMaxWidth(),
-                text = stringResource(
-                    if (screenRecording) R.string.screen_recorder_stop else R.string.screen_recorder_start
-                ),
-                onClick = onToggleScreenRecording,
-                color = color,
-                contentColor = contentColor,
-            )
-        }
-
         item {
             Spacer(modifier = Modifier.height(8.dp))
         }

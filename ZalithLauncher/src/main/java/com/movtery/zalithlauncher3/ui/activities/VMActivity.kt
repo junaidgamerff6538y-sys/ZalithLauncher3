@@ -119,7 +119,6 @@ import com.movtery.zalithlauncher3.game.launch.handler.JVMHandler
 import com.movtery.zalithlauncher3.game.multirt.RuntimesManager
 import com.movtery.zalithlauncher3.game.plugin.PluginLoader
 import com.movtery.zalithlauncher3.game.renderer.Renderers
-import com.movtery.zalithlauncher3.game.recording.InGameScreenRecorderService
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher3.game.version.installed.Version
 import com.movtery.zalithlauncher3.note_weaver.ui.NoteWeaverPanel
@@ -461,8 +460,6 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     /** View used to locate the layout hosting SDL's text input bridge. */
     private var gameTextureView: TextureView? = null
     private var mouseCapture: MouseCaptureController? = null
-
-    fun getGameTextureView(): TextureView? = gameTextureView?.takeIf { it.isAvailable }
 
     // 当前可用的 SurfaceTexture 及其代次，用于取消尚未执行的旧启动尝试
     private var availableSurfaceTexture: SurfaceTexture? = null
@@ -942,7 +939,6 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     }
 
     private fun stopAllService() {
-        InGameScreenRecorderService.finish(this)
         stopService(Intent(this, GameService::class.java))
         if (TerracottaVPNService.isRunning()) {
             //停止指令必须用 stopService 下发

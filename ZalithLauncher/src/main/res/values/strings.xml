@@ -816,16 +816,6 @@
     <string name="game_menu_option_force_close_text">Forcing the currently running game to close may cause save data corruption or prevent settings from being saved. Avoid this action unless necessary.</string>
     <!-- Button in the in-game menu to toggle the game log output view -->
     <string name="game_menu_option_switch_log">Log Output</string>
-    <string name="screen_recorder_start">Record game + microphone (controls stay visible)</string>
-    <string name="screen_recorder_stop">Stop recording</string>
-    <string name="screen_recorder_permission_denied">Microphone permission is required to record voice.</string>
-    <string name="screen_recorder_saved">Recording saved to Movies/ZalithLauncher3.</string>
-    <string name="screen_recorder_saved_app_storage">Recording saved in the app\'s Movies folder.</string>
-    <string name="screen_recorder_failed">Screen recording failed: %1$s</string>
-    <string name="screen_recorder_unavailable">The game renderer is not ready to record.</string>
-    <string name="screen_recorder_notification_channel">Screen recording</string>
-    <string name="screen_recorder_notification_title">Recording game screen</string>
-    <string name="screen_recorder_notification_text">Game video and microphone capture are active.</string>
     <!-- Button in the in-game menu to switch the text input method; also an event option in the control editor -->
     <string name="game_menu_option_input_method">Switch Input Method</string>
     <!-- Switch in the in-game menu, auto-showing the input method when the game uses SDL -->
@@ -2730,7 +2720,7 @@
     <string name="control_editor_exit_confirm">Exit Directly</string>
     <!-- Section title on the About page describing the launcher itself -->
     <string name="about_launcher_title">About Launcher</string>
-    <string name="about_launcher_display_name">Zalith Launcher 3</string>
+    <string name="about_launcher_display_name">JG Launcher</string>
     <!-- Line under the launcher name on the About page; %s is the version number -->
     <string name="about_launcher_version">Launcher Version: %s</string>
     <!-- Name of the launcher maintainer shown on the About page -->

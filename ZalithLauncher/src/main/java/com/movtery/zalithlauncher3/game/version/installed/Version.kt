@@ -31,7 +31,6 @@ import com.movtery.zalithlauncher3.context.GlobalContext
 import com.movtery.zalithlauncher3.game.launch.LogName
 import com.movtery.zalithlauncher3.game.path.getVersionsHome
 import com.movtery.zalithlauncher3.game.renderer.SimpleRendererInfo
-import com.movtery.zalithlauncher3.game.renderer.renderers.NGGL4ESRenderer
 import com.movtery.zalithlauncher3.game.support.touch_controller.VibrationHandler
 import com.movtery.zalithlauncher3.path.PathManager
 import com.movtery.zalithlauncher3.setting.ControlSettings
@@ -151,7 +150,7 @@ class Version(
     /**
      * @return 启动器版本标识文件夹
      */
-    fun getZalithVersionPath(): File = File(getVersionPath(), BuildKeys.LAUNCHER_IDENTIFIER)
+    fun getZalithVersionPath(): File = getZalithVersionPath(getVersionPath())
 
     /**
      * @return 游戏的上一次运行日志
@@ -230,11 +229,8 @@ class Version(
 
     private fun String.getValueOrDefault(default: String): String = this.takeIf { it.isNotEmpty() } ?: default
 
-    fun getRenderer(): String = if (forceOpenGLFallback) {
-        NGGL4ESRenderer.getUniqueIdentifier()
-    } else {
-        versionConfig.renderer.getValueOrDefault(RendererSettings.renderer.getValue())
-    }
+    fun getRenderer(): String =
+        versionConfig.renderer.takeIf { it.isNotEmpty() } ?: RendererSettings.renderer.getValue()
 
     fun isSfpewPluginLayerEnabled(): Boolean = versionConfig.isSfpewPluginLayerEnabled()
 
@@ -276,7 +272,15 @@ class Version(
 }
 
 /** 通过版本文件夹获取启动器版本标识文件夹 */
-fun getZalithVersionPath(versionFolder: File): File = File(versionFolder, BuildKeys.LAUNCHER_IDENTIFIER)
+fun getZalithVersionPath(versionFolder: File): File {
+    val launcherData = File(versionFolder, BuildKeys.LAUNCHER_IDENTIFIER)
+    val legacyLauncherData = File(versionFolder, "ZalithLauncher3")
+    if (!launcherData.exists() && legacyLauncherData.exists() && !legacyLauncherData.renameTo(launcherData)) {
+        Logger.warning(TAG, "Could not migrate launcher data directory: ${legacyLauncherData.absolutePath}")
+        return legacyLauncherData
+    }
+    return launcherData
+}
 
 /** 通过版本文件夹获取版本图标文件 */
 fun getVersionIconFile(versionFolder: File): File = File(getZalithVersionPath(versionFolder), "VersionIcon.png")

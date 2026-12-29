@@ -18,7 +18,6 @@
 
 package com.movtery.zalithlauncher3.setting
 
-import android.os.Build
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import com.materialkolor.PaletteStyle
@@ -32,12 +31,11 @@ import com.movtery.zalithlauncher3.ui.theme.ColorThemeType
 object LauncherSettings : SettingsRegistry() {
     /**
      * 颜色主题色
-     * Android 12+ 默认动态主题色
+     * JG Launcher 的默认暗红色主题
      */
     val launcherColorTheme = enumSetting(
         "launcherColorTheme",
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) ColorThemeType.DYNAMIC
-        else ColorThemeType.EMBERMIRE
+        ColorThemeType.EMBERMIRE
     )
 
     /**

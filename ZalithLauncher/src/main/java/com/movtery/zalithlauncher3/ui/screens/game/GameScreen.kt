@@ -18,13 +18,7 @@
 
 package com.movtery.zalithlauncher3.ui.screens.game
 
-import android.Manifest
-import android.content.Context
-import android.content.ContextWrapper
-import android.content.pm.PackageManager
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -62,7 +56,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -87,8 +80,6 @@ import com.movtery.zalithlauncher3.game.input.LWJGLCharSender
 import com.movtery.zalithlauncher3.game.input.mouse.MouseInputProcessor
 import com.movtery.zalithlauncher3.game.keycodes.mapToKeycode
 import com.movtery.zalithlauncher3.game.launch.handler.GameHandler
-import com.movtery.zalithlauncher3.game.recording.InGameScreenRecorderService
-import com.movtery.zalithlauncher3.game.recording.ScreenRecordingState
 import com.movtery.zalithlauncher3.game.renderer.SimpleRendererInfo
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher3.game.sdl.SdlTextSender
@@ -582,12 +573,6 @@ private fun rememberEditorViewModel(
     EditorViewModel()
 }
 
-private tailrec fun Context.findVMActivity(): VMActivity? = when (this) {
-    is VMActivity -> this
-    is ContextWrapper -> baseContext.findVMActivity()
-    else -> null
-}
-
 @Composable
 fun GameScreen(
     version: Version,
@@ -604,49 +589,6 @@ fun GameScreen(
     gamepadViewModel: GamepadViewModel,
 ) {
     val context = LocalContext.current
-    val recordingState by InGameScreenRecorderService.state.collectAsStateWithLifecycle()
-    val startGameRecording: () -> Unit = {
-        val sourceView = context.findVMActivity()?.getGameTextureView()
-        if (sourceView == null || !sourceView.isAvailable) {
-            Toast.makeText(context, R.string.screen_recorder_unavailable, Toast.LENGTH_LONG).show()
-        } else {
-            try {
-                InGameScreenRecorderService.start(context, sourceView)
-            } catch (e: Exception) {
-                InGameScreenRecorderService.resetAfterStartFailure(
-                    context.getString(
-                        R.string.screen_recorder_failed,
-                        e.localizedMessage ?: e.javaClass.simpleName
-                    )
-                )
-            }
-        }
-    }
-    val microphonePermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            startGameRecording()
-        } else {
-            Toast.makeText(context, R.string.screen_recorder_permission_denied, Toast.LENGTH_LONG).show()
-        }
-    }
-    val toggleScreenRecording: () -> Unit = {
-        if (recordingState != ScreenRecordingState.IDLE) {
-            InGameScreenRecorderService.stop(context)
-        } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
-            PackageManager.PERMISSION_GRANTED
-        ) {
-            startGameRecording()
-        } else {
-            microphonePermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-        }
-    }
-    LaunchedEffect(Unit) {
-        InGameScreenRecorderService.messages.collect { message ->
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-        }
-    }
     val viewModel = rememberGameViewModel(version) { mode ->
         eventViewModel.sendEvent(EventViewModel.Event.Game.SwitchIme(mode))
     }
@@ -836,8 +778,6 @@ fun GameScreen(
             closeScreen = { viewModel.gameMenuState = MenuState.HIDE },
             onForceClose = { viewModel.forceCloseState = ForceCloseOperation.Show },
             onSwitchLog = { onLogStateChange(logState.next()) },
-            screenRecording = recordingState != ScreenRecordingState.IDLE,
-            onToggleScreenRecording = toggleScreenRecording,
             onOpenNoteWeaver = {
                 viewModel.gameMenuState = MenuState.HIDE
                 eventViewModel.sendEvent(EventViewModel.Event.Game.OpenNoteWeaver)
