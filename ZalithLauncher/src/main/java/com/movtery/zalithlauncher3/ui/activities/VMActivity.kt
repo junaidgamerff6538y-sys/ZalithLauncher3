@@ -119,6 +119,7 @@ import com.movtery.zalithlauncher3.game.launch.handler.JVMHandler
 import com.movtery.zalithlauncher3.game.multirt.RuntimesManager
 import com.movtery.zalithlauncher3.game.plugin.PluginLoader
 import com.movtery.zalithlauncher3.game.renderer.Renderers
+import com.movtery.zalithlauncher3.game.recording.InGameScreenRecorderService
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher3.game.version.installed.Version
 import com.movtery.zalithlauncher3.note_weaver.ui.NoteWeaverPanel
@@ -149,12 +150,14 @@ import com.movtery.zalithlauncher3.utils.computeGameDisplayLayout
 import com.movtery.zalithlauncher3.utils.computeGameRenderSize
 import com.movtery.zalithlauncher3.utils.getDisplayFriendlyRes
 import com.movtery.zalithlauncher3.utils.getParcelableSafely
+import com.movtery.zalithlauncher3.utils.logging.Logger
 import com.movtery.zalithlauncher3.utils.rememberGameRenderSize
 import com.movtery.zalithlauncher3.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher3.viewmodel.EventViewModel
 import com.movtery.zalithlauncher3.viewmodel.GamepadViewModel
 import com.movtery.zalithlauncher3.viewmodel.NoteWeaverOperation
 import com.movtery.zalithlauncher3.viewmodel.NoteWeaverViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -461,6 +464,8 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     private var gameTextureView: TextureView? = null
     private var mouseCapture: MouseCaptureController? = null
 
+    fun getGameTextureView(): TextureView? = gameTextureView?.takeIf { it.isAvailable }
+
     // 当前可用的 SurfaceTexture 及其代次，用于取消尚未执行的旧启动尝试
     private var availableSurfaceTexture: SurfaceTexture? = null
     private var surfaceGeneration = 0L
@@ -661,46 +666,58 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
         }
 
         lifecycleScope.launch {
-            val (session, logFile) = withContext(Dispatchers.IO) {
-                val bundle = intent.extras ?: throw IllegalStateException("Unknown VM launch state!")
-                vmInitializationMutex.withLock {
-                    // 以下顺序存在依赖，不能并行或提前发布 Session
-                    // 加载渲染器
-                    Renderers.init()
-                    // 加载插件
-                    PluginLoader.loadAllPlugins(this@VMActivity, false)
-                    refreshData()
+            try {
+                val (session, logFile) = withContext(Dispatchers.IO) {
+                    val bundle = intent.extras ?: throw IllegalStateException("Unknown VM launch state!")
+                    vmInitializationMutex.withLock {
+                        // 以下顺序存在依赖，不能并行或提前发布 Session
+                        // 加载渲染器
+                        Renderers.init()
+                        // 加载插件
+                        PluginLoader.loadAllPlugins(this@VMActivity, false)
+                        refreshData()
 
-                    val session = vmViewModel.createSession(
-                        activity = this@VMActivity,
-                        bundle = bundle,
-                        errorViewModel = errorViewModel,
-                        eventViewModel = eventViewModel,
-                        gamepadViewModel = gamepadViewModel,
-                        exitListener = ::onLauncherExit
-                    )
+                        val session = vmViewModel.createSession(
+                            activity = this@VMActivity,
+                            bundle = bundle,
+                            errorViewModel = errorViewModel,
+                            eventViewModel = eventViewModel,
+                            gamepadViewModel = gamepadViewModel,
+                            exitListener = ::onLauncherExit
+                        )
 
-                    val logFile = session.launcher.getLogFile()
-                    logFile.parentFile?.mkdirs() // 换过一次日志文件路径，此处创建父目录是必要的
-                    if (!logFile.exists() && !logFile.createNewFile()) {
-                        throw IOException("Failed to create a new log file")
+                        val logFile = session.launcher.getLogFile()
+                        logFile.parentFile?.mkdirs() // 换过一次日志文件路径，此处创建父目录是必要的
+                        if (!logFile.exists() && !logFile.createNewFile()) {
+                            throw IOException("Failed to create a new log file")
+                        }
+
+                        // 首次触碰 CallbackBridge 会加载 native 库并创建手柄缓冲区，须在后台完成
+                        configureSessionCallbacks(session)
+                        session to logFile
                     }
-
-                    // 首次触碰 CallbackBridge 会加载 native 库并创建手柄缓冲区，须在后台完成
-                    configureSessionCallbacks(session)
-                    session to logFile
                 }
+
+                ensureActive()
+
+                // LoggerBridge 的初始化必须保持在主线程
+                withContext(Dispatchers.Main) {
+                    LoggerBridge.start(logFile.absolutePath)
+                }
+
+                val layout = vmViewModel.publishSession(session)
+                onSessionReady(layout)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.error("VMActivity", "Failed to initialize the game session", e)
+                showLauncherCrash(this@VMActivity, e)
+                finish()
+            } catch (e: LinkageError) {
+                Logger.error("VMActivity", "A required native library failed during game initialization", e)
+                showLauncherCrash(this@VMActivity, e)
+                finish()
             }
-
-            ensureActive()
-
-            // LoggerBridge 的初始化必须保持在主线程
-            withContext(Dispatchers.Main) {
-                LoggerBridge.start(logFile.absolutePath)
-            }
-
-            val layout = vmViewModel.publishSession(session)
-            onSessionReady(layout)
         }
     }
 
@@ -855,11 +872,23 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
             vmViewModel.isRunning = true
             val surface = Surface(surfaceTexture)
             lifecycleScope.launch(Dispatchers.Default) {
-                layout.session.handler.execute(
-                    surface = surface,
-                    screenSize = currentSize,
-                    scope = lifecycleScope
-                )
+                try {
+                    layout.session.handler.execute(
+                        surface = surface,
+                        screenSize = currentSize,
+                        scope = lifecycleScope
+                    )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Logger.error("VMActivity", "Failed to initialize the game renderer", e)
+                    surface.release()
+                    layout.session.handler.onExit(-1)
+                } catch (e: LinkageError) {
+                    Logger.error("VMActivity", "A required native renderer library could not be loaded", e)
+                    surface.release()
+                    layout.session.handler.onExit(-1)
+                }
             }
         }
     }
@@ -939,6 +968,7 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener {
     }
 
     private fun stopAllService() {
+        InGameScreenRecorderService.finish(this)
         stopService(Intent(this, GameService::class.java))
         if (TerracottaVPNService.isRunning()) {
             //停止指令必须用 stopService 下发

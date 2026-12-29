@@ -26,13 +26,17 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import com.movtery.zalithlauncher3.game.launch.Launcher
 import com.movtery.zalithlauncher3.ui.control.input.TextInputMode
+import com.movtery.zalithlauncher3.utils.logging.Logger
 import com.movtery.zalithlauncher3.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher3.viewmodel.EventViewModel
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+
+private const val TAG = "AbstractHandler"
 
 abstract class AbstractHandler(
     val type: HandlerType,
@@ -51,8 +55,17 @@ abstract class AbstractHandler(
         scope: CoroutineScope
     ) {
         scope.launch(Dispatchers.Default) {
-            val code = launcher.launch(screenSize)
-            onExit(code)
+            try {
+                onExit(launcher.launch(screenSize))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logger.error(TAG, "Game launch failed before the renderer produced output", e)
+                onExit(-1)
+            } catch (e: LinkageError) {
+                Logger.error(TAG, "A required renderer or game library could not be loaded", e)
+                onExit(-1)
+            }
         }
     }
 
